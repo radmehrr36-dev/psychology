@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "*.zip"
+      - ".github/workflows/extract-uploaded-zip.yml"
 
 permissions:
   contents: write
