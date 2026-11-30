@@ -1,0 +1,44 @@
+name: Extract Uploaded ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find and extract ZIP
+        shell: bash
+        run: |
+          set -e
+          ZIP_FILE="$(find . -maxdepth 1 -type f -name '*.zip' | head -n 1)"
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found in repository root."
+            exit 1
+          fi
+          rm -rf extracted/latest-upload
+          mkdir -p extracted/latest-upload
+          unzip -q "$ZIP_FILE" -d extracted/latest-upload
+          echo "Extracted: $ZIP_FILE"
+          find extracted/latest-upload -maxdepth 2 -type f | head -n 30
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extracted/latest-upload
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+          else
+            git commit -m "Extract uploaded ZIP archive"
+            git push
+          fi
