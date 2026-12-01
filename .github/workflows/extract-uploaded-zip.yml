@@ -1,0 +1,34 @@
+name: Extract uploaded website ZIP
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.zip'
+      - '.github/workflows/extract-uploaded-zip.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract ZIP into extracted/latest-upload
+        run: |
+          set -e
+          mkdir -p extracted/latest-upload
+          rm -rf extracted/latest-upload/*
+          zip_file="$(find . -maxdepth 1 -name '*.zip' -type f | head -n 1)"
+          test -n "$zip_file"
+          unzip -o "$zip_file" -d extracted/latest-upload
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extracted/latest-upload
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+          else
+            git commit -m "Extract uploaded website ZIP"
+            git push
+          fi
