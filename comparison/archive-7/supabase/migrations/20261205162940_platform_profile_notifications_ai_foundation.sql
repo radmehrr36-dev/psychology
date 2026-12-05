@@ -528,6 +528,7 @@ BEGIN
 END;
 $fn$;
 REVOKE ALL ON FUNCTION public.ai_validate_pool_member() FROM PUBLIC,anon,authenticated;
+DROP TRIGGER IF EXISTS trg_ai_validate_pool_member ON public.ai_pool_members;
 CREATE TRIGGER trg_ai_validate_pool_member BEFORE INSERT OR UPDATE OF pool_id,credential_id ON public.ai_pool_members FOR EACH ROW EXECUTE FUNCTION public.ai_validate_pool_member();
 
 CREATE OR REPLACE FUNCTION public.ai_acquire_slot(p_pool_id uuid)
