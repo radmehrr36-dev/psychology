@@ -32,3 +32,5 @@ END;
 $fn$;
 REVOKE ALL ON FUNCTION public.send_counselor_attachment(uuid,text,text,text) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.send_counselor_attachment(uuid,text,text,text) TO authenticated;
+
+UPDATE storage.buckets SET public=false,file_size_limit=10485760,allowed_mime_types=ARRAY['image/jpeg','image/png','image/webp','application/pdf','text/plain','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'] WHERE id='chat-attachments';
