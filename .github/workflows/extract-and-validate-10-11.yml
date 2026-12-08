@@ -1,0 +1,92 @@
+name: Extract and validate project archives 10 and 11
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'run-github-repository-files(10).zip'
+      - 'run-github-repository-files(11).zip'
+      - '.github/workflows/extract-and-validate-10-11.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Safely extract archives and create inventory
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import hashlib
+
+          jobs = [
+              ("run-github-repository-files(10).zip", Path("comparison/archive-10")),
+              ("run-github-repository-files(11).zip", Path("comparison/archive-11")),
+          ]
+          for archive, destination in jobs:
+              src = Path(archive)
+              if not src.is_file():
+                  raise SystemExit(f"Missing archive: {archive}")
+              destination.mkdir(parents=True, exist_ok=True)
+              with ZipFile(src) as zf:
+                  root = destination.resolve()
+                  for info in zf.infolist():
+                      target = (destination / info.filename).resolve()
+                      if not target.is_relative_to(root):
+                          raise SystemExit(f"Unsafe archive path: {info.filename}")
+                  zf.extractall(destination)
+                  entries = len(zf.infolist())
+              digest = hashlib.sha256(src.read_bytes()).hexdigest()
+              print(f"Extracted {archive} -> {destination}; sha256={digest}; entries={entries}")
+
+          inventory = ["# Archive extraction inventory", ""]
+          for destination in (Path("comparison/archive-10"), Path("comparison/archive-11")):
+              inventory += [f"## {destination}", ""]
+              for file in sorted(p for p in destination.rglob("*") if p.is_file()):
+                  inventory.append(f"{file.relative_to(destination)}\t{file.stat().st_size} bytes")
+              inventory.append("")
+          Path("comparison").mkdir(exist_ok=True)
+          Path("comparison/ARCHIVE_INVENTORY_10_11.md").write_text("\n".join(inventory), encoding="utf-8")
+          PY
+
+      - name: Validate TypeScript and production build for both archives
+        run: |
+          set -e
+          for d in comparison/archive-10 comparison/archive-11; do
+            echo "::group::Build $d"
+            if [ ! -f "$d/package.json" ]; then
+              echo "No package.json at archive root; searching one level down."
+              package_file=$(find "$d" -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1)
+              if [ -z "$package_file" ]; then
+                echo "No package.json found in $d"
+                exit 1
+              fi
+              d=$(dirname "$package_file")
+            fi
+            (cd "$d" && npm ci && npm run build)
+            echo "::endgroup::"
+          done
+
+      - name: Commit extracted files and inventory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparison/
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+          else
+            git commit -m "Extract and validate uploaded project archives 10 and 11"
+            git push
+          fi
