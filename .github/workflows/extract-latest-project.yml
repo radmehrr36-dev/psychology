@@ -6,11 +6,17 @@ on:
       - "run-extraction-now.txt"
 permissions:
   contents: write
+  actions: write
+concurrency:
+  group: extract-latest-project
+  cancel-in-progress: true
 jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - name: Extract newest ZIP archive
         shell: bash
         run: |
@@ -20,17 +26,16 @@ jobs:
           rm -rf extracted-project
           mkdir -p extracted-project
           unzip -q "$archive" -d extracted-project
-          echo "Selected archive: $archive"
-          echo "File count: $(find extracted-project -type f | wc -l)"
-          echo "Disk usage: $(du -sh extracted-project | cut -f1)"
-          find extracted-project -maxdepth 2 -type f | head -80
-      - name: Commit extracted project
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f extracted-project
-          if git diff --cached --quiet; then echo "No extracted-file changes"; exit 0; fi
-          git commit -m "Extract latest project archive"
-          git push
+          echo "SELECTED_ARCHIVE=$archive" >> "$GITHUB_ENV"
+          echo "FILE_COUNT=$(find extracted-project -type f | wc -l)" >> "$GITHUB_ENV"
+          echo "DISK_USAGE=$(du -sh extracted-project | cut -f1)" >> "$GITHUB_ENV"
+          # Never publish environment files or secrets as extracted source.
+          find extracted-project -type f \( -name '.env' -o -name '.env.*' \) -delete
+          echo "SAFE_FILE_COUNT=$(find extracted-project -type f | wc -l)" >> "$GITHUB_ENV"
+      - name: Upload extracted project as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: extracted-project
+          path: extracted-project/
+          if-no-files-found: error
+          retention-days: 7
