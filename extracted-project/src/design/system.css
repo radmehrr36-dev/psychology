@@ -1,0 +1,519 @@
+/* ═══════════════════════════════════════════════════════════════════
+   آریاسازه · Design System مرکزی
+   منبع واحد توکن‌ها و اجزای مشترک پنل کاربر، متخصص، پشتیبانی، مدیریت و دستیار.
+   • رنگ‌ها و --radius-base از src/index.css می‌آیند (هویت تأییدشده‌ی لندینگ) و
+     از پنل مدیریت (ظاهر و حرکت) قابل تنظیم‌اند.
+   • دکمه‌ها در @layer components هستند تا utilityها همچنان غالب باشند.
+   • لندینگ دست‌نخورده می‌ماند: قواعد سطوح فقط داخل .ds-app اعمال می‌شوند و
+     دکمه‌های «btn btn-primary» لندینگ از قواعد جدید مستثنا هستند.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* شعاع‌ها */
+  --ds-radius-control: 999px;
+  --ds-radius-field: calc(var(--radius-base) * 1.17);
+  --ds-radius-card: calc(var(--radius-base) * 2);
+  --ds-radius-panel: calc(var(--radius-base) * 2.4);
+
+  /* سطوح شیشه‌ای */
+  --ds-glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.74) 0%, rgba(238, 247, 255, 0.58) 100%);
+  --ds-glass-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 250, 255, 0.9) 100%);
+  --ds-glass-border: rgba(255, 255, 255, 0.86);
+  --ds-glass-filter: blur(22px) saturate(1.35);
+  --ds-surface: color-mix(in srgb, var(--c-surface) 90%, transparent);
+
+  /* سایه‌ها */
+  --ds-shadow-sm: 0 1px 2px rgba(16, 41, 74, 0.04), 0 8px 18px -14px rgba(13, 90, 163, 0.28);
+  --ds-shadow-md: 0 2px 6px rgba(16, 41, 74, 0.04), 0 18px 36px -24px rgba(13, 90, 163, 0.3);
+  --ds-shadow-lg: 0 24px 60px -24px rgba(16, 41, 74, 0.38);
+
+  /* فاصله و تایپوگرافی */
+  --ds-space-1: 0.25rem;
+  --ds-space-2: 0.5rem;
+  --ds-space-3: 0.75rem;
+  --ds-space-4: 1rem;
+  --ds-space-5: 1.5rem;
+  --ds-space-6: 2rem;
+  --ds-text-xs: 0.75rem;
+  --ds-text-sm: 0.8125rem;
+  --ds-text-md: 0.9375rem;
+  --ds-text-lg: 1.125rem;
+  --ds-text-xl: 1.5rem;
+
+  /* حرکت (مقیاس و شدت از پنل مدیریت) */
+  --ds-motion-scale: 1;
+  --ds-distance: 12px;
+  --ds-dur-fast: calc(150ms * var(--ds-motion-scale));
+  --ds-dur: calc(260ms * var(--ds-motion-scale));
+  --ds-dur-slow: calc(440ms * var(--ds-motion-scale));
+  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* چیدمان */
+  --ds-sidebar-w: 17.25rem;
+  --ds-sidebar-w-collapsed: 5rem;
+  --ds-account-h: 7.25rem;
+  --ds-bottomnav-h: 4.25rem;
+  --ds-safe-b: env(safe-area-inset-bottom, 0px);
+  --ds-safe-t: env(safe-area-inset-top, 0px);
+}
+html[data-control-shape="rounded"] { --ds-radius-control: calc(var(--radius-base) * 1.17); }
+html[data-motion="subtle"] { --ds-distance: 6px; }
+html[data-motion="off"] { --ds-distance: 0px; }
+:root:has(.ds-app) { scroll-padding-top: 5.75rem; }
+
+/* ───────────────────────── حرکت ───────────────────────── */
+@keyframes ds-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ds-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ds-rise { from { opacity: 0; transform: translateY(var(--ds-distance)); } to { opacity: 1; transform: none; } }
+@keyframes ds-sheet-up { from { opacity: 0.6; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes ds-pop { from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes ds-dock-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+@keyframes ds-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes ds-drift { 0% { transform: translateX(-6%); } 100% { transform: translateX(6%); } }
+@keyframes ds-progress { 0% { transform: translateX(120%); } 100% { transform: translateX(-220%); } }
+@keyframes ds-pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-accent) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+
+/* ورود نرم صفحه: ابتدا قاب، سپس بخش‌ها با تأخیر کوتاه. fill = backwards تا پس از پایان،
+   هیچ stacking context یا transform ماندگاری روی بخش‌ها باقی نماند. */
+.ds-page { animation: ds-fade var(--ds-dur) var(--ds-ease) backwards; }
+.ds-page > :not(:only-child),
+.ds-page > :only-child > * { animation: ds-rise var(--ds-dur-slow) var(--ds-ease) backwards; }
+.ds-page > :nth-child(2):not(:only-child), .ds-page > :only-child > :nth-child(2) { animation-delay: calc(50ms * var(--ds-motion-scale)); }
+.ds-page > :nth-child(3):not(:only-child), .ds-page > :only-child > :nth-child(3) { animation-delay: calc(100ms * var(--ds-motion-scale)); }
+.ds-page > :nth-child(4):not(:only-child), .ds-page > :only-child > :nth-child(4) { animation-delay: calc(150ms * var(--ds-motion-scale)); }
+.ds-page > :nth-child(5):not(:only-child), .ds-page > :only-child > :nth-child(5) { animation-delay: calc(200ms * var(--ds-motion-scale)); }
+.ds-page > :nth-child(n + 6):not(:only-child), .ds-page > :only-child > :nth-child(n + 6) { animation-delay: calc(240ms * var(--ds-motion-scale)); }
+html[data-motion="off"] .ds-page, html[data-motion="off"] .ds-page *,
+html[data-page-transitions="0"] .ds-page, html[data-page-transitions="0"] .ds-page > *, html[data-page-transitions="0"] .ds-page > :only-child > * { animation: none !important; }
+html[data-motion="off"] :is(.ds-sheet, .ds-sheet-backdrop, .ds-dock, .ds-anim-rise, .ds-island) { animation: none !important; }
+
+.ds-anim-rise { animation: ds-rise var(--ds-dur) var(--ds-ease) backwards; }
+
+/* ظهور تدریجی هنگام اسکرول — فقط یک‌بار (کلاس is-visible توسط IntersectionObserver) */
+.ds-reveal { opacity: 0; transform: translateY(var(--ds-distance)); transition: opacity var(--ds-dur-slow) var(--ds-ease), transform var(--ds-dur-slow) var(--ds-ease); }
+.ds-reveal.is-visible { opacity: 1; transform: none; }
+html[data-motion="off"] .ds-reveal, html[data-scroll-reveal="0"] .ds-reveal { opacity: 1; transform: none; transition: none; }
+
+@media print { .ds-reveal { opacity: 1 !important; transform: none !important; } .ds-sidebar, .ds-bottomnav, .ds-fab, .ds-dock { display: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  :root { --ds-distance: 0px; }
+  .ds-reveal { opacity: 1; transform: none; }
+  .ds-loader__clouds i, .ds-loader__ring, .ds-loader__mark, .ds-loader__bar span { animation: none !important; }
+}
+
+/* ───────────────────────── دکمه‌ها (زبان مشترک) ───────────────────────── */
+@layer components {
+  .ds-btn,
+  .btn-primary:not(.btn),
+  .btn-secondary:not(.btn),
+  .btn-ghost:not(.btn) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.75rem; padding: 0.45rem 1.2rem;
+    border-radius: var(--ds-radius-control);
+    border: 1px solid transparent;
+    font-weight: 700; font-size: 0.9rem; line-height: 1.4;
+    cursor: pointer; text-decoration: none; user-select: none;
+    transition: background-color var(--ds-dur-fast) ease, color var(--ds-dur-fast) ease, border-color var(--ds-dur-fast) ease,
+      box-shadow var(--ds-dur-fast) ease, transform var(--ds-dur-fast) var(--ds-ease), filter var(--ds-dur-fast) ease;
+  }
+  .ds-btn:active, .btn-primary:not(.btn):active, .btn-secondary:not(.btn):active, .btn-ghost:not(.btn):active { transform: translateY(1px) scale(0.985); }
+  .ds-btn:focus-visible, .btn-primary:not(.btn):focus-visible, .btn-secondary:not(.btn):focus-visible, .btn-ghost:not(.btn):focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  .ds-btn:disabled, .ds-btn[aria-disabled="true"],
+  .btn-primary:not(.btn):disabled, .btn-secondary:not(.btn):disabled, .btn-ghost:not(.btn):disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .ds-btn[data-loading="true"] { pointer-events: none; opacity: 0.8; }
+
+  .ds-btn--primary, .btn-primary:not(.btn) {
+    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-deep) 100%);
+    color: #fff; box-shadow: var(--shadow-btn);
+  }
+  .ds-btn--primary:hover, .btn-primary:not(.btn):hover { filter: brightness(0.94) saturate(1.08); }
+  .ds-btn--secondary, .btn-secondary:not(.btn) {
+    background: rgba(255, 255, 255, 0.86); color: var(--c-primary-deep); border-color: var(--c-line-strong);
+    box-shadow: var(--ds-shadow-sm);
+  }
+  .ds-btn--secondary:hover, .btn-secondary:not(.btn):hover { background: var(--c-soft); }
+  .ds-btn--ghost, .btn-ghost:not(.btn) { background: transparent; color: var(--c-body); }
+  .ds-btn--ghost:hover, .btn-ghost:not(.btn):hover { background: var(--c-soft); color: var(--c-primary-deep); }
+  .ds-btn--danger { background: #fbeceb; color: #8f322d; border-color: #f3c7c3; }
+  .ds-btn--danger:hover { background: #f6d9d6; }
+  .ds-btn--sm { min-height: 2.25rem; padding: 0.3rem 0.9rem; font-size: 0.8125rem; }
+  .ds-btn--lg { min-height: 3.1rem; padding: 0.6rem 1.6rem; font-size: 1rem; }
+  .ds-btn--icon { width: 2.6rem; min-height: 2.6rem; padding: 0; }
+  .ds-btn--block { width: 100%; }
+
+  /* دکمه‌های مدیریت (liquid-control) و چیپ‌ها هم‌شکل می‌شوند */
+  .liquid-control { border-radius: var(--ds-radius-control); }
+  .ds-app .chip, .ds-dock .chip { border-radius: var(--ds-radius-control); }
+}
+
+/* ───────────────────────── سطوح و فرم‌ها در محدوده‌ی اپ ───────────────────────── */
+.ds-glass {
+  background: var(--ds-glass-bg);
+  border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: var(--ds-glass-filter); backdrop-filter: var(--ds-glass-filter);
+  box-shadow: var(--ds-shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.ds-card,
+.ds-app .card-glass,
+.ds-app .lcard,
+.ds-app .liquid-surface--work {
+  background: var(--ds-surface);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: var(--ds-radius-card);
+  box-shadow: var(--ds-shadow-md), 0 0 0 1px var(--c-line);
+}
+.ds-app .liquid-surface--modal { border-radius: var(--ds-radius-card); }
+.ds-app a.card-glass, .ds-app a.ds-card { transition: transform var(--ds-dur) var(--ds-ease), box-shadow var(--ds-dur) ease; }
+html[data-hover-lift="1"] .ds-app a.card-glass:hover, html[data-hover-lift="1"] .ds-app a.ds-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover), 0 0 0 1px var(--c-line-strong); }
+
+.ds-app .input, .ds-app .input-field, .ds-dock .input, .ds-sheet .input {
+  border-radius: var(--ds-radius-field);
+  background: rgba(255, 255, 255, 0.92);
+  min-height: 2.85rem;
+}
+.ds-app textarea.input, .ds-app textarea.input-field, .ds-dock textarea.input { min-height: 3.25rem; }
+.ds-app :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--c-primary); min-width: 1rem; min-height: 1rem; }
+.ds-app .search { border-radius: var(--ds-radius-control); }
+:where(.ds-app, .ds-dock, .ds-sheet) :is(input, textarea, select):focus-visible {
+  outline: none; border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 14%, transparent);
+}
+:where(.ds-app, .ds-dock, .ds-sheet) :is(input, textarea, select)::placeholder { color: #7b94b1; }
+:where(.ds-app, .ds-dock, .ds-sheet) select option { color: var(--c-ink); background: #fff; }
+
+.ds-skeleton {
+  border-radius: 0.9rem;
+  background: linear-gradient(90deg, #dcebf7 25%, #f3f9fe 37%, #dcebf7 63%);
+  background-size: 200% 100%;
+  animation: adm-shimmer 1.4s ease-in-out infinite;
+}
+
+/* ───────────────────────── قالب مشترک پنل‌ها ───────────────────────── */
+.ds-app { position: relative; min-height: 100dvh; isolation: isolate; background: var(--c-bg); color: var(--c-ink); overflow-x: clip; }
+.ds-app > .sky-scene { position: fixed; }
+.ds-main {
+  position: relative;
+  padding: calc(0.75rem + var(--ds-safe-t)) 0.75rem calc(var(--ds-bottomnav-h) + var(--ds-safe-b) + 1.75rem);
+  min-width: 0;
+}
+.ds-content { width: 100%; max-width: 80rem; margin-inline: auto; min-width: 0; }
+.ds-content--wide { max-width: 92rem; }
+
+.ds-sidebar {
+  position: fixed; z-index: 40; top: 0.875rem; bottom: 0.875rem; left: 0.875rem;
+  width: var(--ds-sidebar-w);
+  display: none; flex-direction: column; overflow: hidden;
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-glass-bg);
+  border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: var(--ds-glass-filter); backdrop-filter: var(--ds-glass-filter);
+  box-shadow: var(--ds-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: width var(--ds-dur) var(--ds-ease);
+}
+.ds-sidebar__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 1rem 0.9rem 0.2rem; }
+.ds-sidebar__body { position: relative; flex: 1; min-height: 0; }
+.ds-sidebar__scroll {
+  height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth;
+  padding: 0.9rem 0.7rem calc(var(--ds-account-h) + 1.75rem);
+  scrollbar-width: thin; scrollbar-color: rgba(125, 175, 215, 0.55) transparent;
+  /* محوشدن تدریجی گزینه‌ها هنگام عبور به زیر لایه‌ی شیشه‌ای حساب کاربری */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 0.9rem, #000 calc(100% - var(--ds-account-h) - 2.75rem), rgba(0, 0, 0, 0.5) calc(100% - var(--ds-account-h) - 0.4rem), transparent calc(100% - var(--ds-account-h) * 0.5));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 0.9rem, #000 calc(100% - var(--ds-account-h) - 2.75rem), rgba(0, 0, 0, 0.5) calc(100% - var(--ds-account-h) - 0.4rem), transparent calc(100% - var(--ds-account-h) * 0.5));
+}
+.ds-sidebar__scroll::-webkit-scrollbar { width: 6px; }
+.ds-sidebar__scroll::-webkit-scrollbar-track { background: transparent; }
+/* بخش حساب کاربری: ثابت در پایین، Frosted Glass واقعی، بدون خط جداکننده */
+.ds-sidebar__account {
+  position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.6rem;
+  height: var(--ds-account-h);
+  display: flex; flex-direction: column; justify-content: center; gap: 0.55rem;
+  padding: 0.7rem;
+  border-radius: calc(var(--ds-radius-panel) - 0.55rem);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8) 0%, rgba(234, 245, 255, 0.68) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 -14px 30px -22px rgba(16, 41, 74, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+.ds-nav-group { margin-bottom: 0.85rem; }
+.ds-nav-group__title { padding: 0.35rem 0.75rem 0.3rem; font-size: 0.72rem; font-weight: 800; color: color-mix(in srgb, var(--c-body) 78%, transparent); letter-spacing: 0.01em; }
+.ds-nav-item {
+  position: relative; display: flex; align-items: center; gap: 0.7rem; width: 100%;
+  min-height: 2.75rem; padding-inline: 0.8rem; margin-block: 0.12rem;
+  border-radius: var(--ds-radius-control);
+  font-size: 0.9rem; font-weight: 700; color: var(--c-body); text-align: right; text-decoration: none; cursor: pointer;
+  border: 1px solid transparent; background: transparent;
+  transition: background-color var(--ds-dur-fast) ease, color var(--ds-dur-fast) ease, box-shadow var(--ds-dur) ease, transform var(--ds-dur-fast) var(--ds-ease);
+}
+.ds-nav-item:hover { background: rgba(255, 255, 255, 0.72); color: var(--c-ink); }
+.ds-nav-item:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.ds-nav-item[aria-current="page"], .ds-nav-item.is-active {
+  background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-deep) 100%);
+  color: #fff; box-shadow: var(--shadow-btn);
+}
+.ds-nav-item__label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding-inline: 0.3rem; border-radius: 999px; background: #c0392b; color: #fff; font-size: 0.66rem; font-weight: 900; line-height: 1; }
+
+.ds-header {
+  position: sticky; top: calc(0.75rem + var(--ds-safe-t)); z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  min-height: 3.5rem; padding: 0.45rem 0.75rem 0.45rem 0.6rem; margin-bottom: 1.1rem;
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-glass-bg); border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: var(--ds-glass-filter); backdrop-filter: var(--ds-glass-filter);
+  box-shadow: var(--ds-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+html[data-control-shape="rounded"] .ds-header { border-radius: var(--ds-radius-card); }
+.ds-header__title { min-width: 0; padding-inline-start: 0.5rem; }
+.ds-icon-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 2.6rem; height: 2.6rem; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--c-ink); cursor: pointer;
+  transition: background-color var(--ds-dur-fast) ease, transform var(--ds-dur-fast) var(--ds-ease);
+}
+.ds-icon-btn:hover { background: rgba(255, 255, 255, 0.8); }
+.ds-icon-btn:active { transform: scale(0.94); }
+.ds-icon-btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.ds-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; border-radius: 999px; background: linear-gradient(135deg, var(--c-accent), var(--c-primary-deep)); color: #fff; font-weight: 900; }
+.ds-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* نوار پایین موبایل (تجربه‌ی اپلیکیشنی) */
+.ds-bottomnav {
+  position: fixed; z-index: 45; left: 0.6rem; right: 0.6rem; bottom: calc(0.5rem + var(--ds-safe-b));
+  height: var(--ds-bottomnav-h);
+  display: flex; align-items: stretch; gap: 0.15rem; padding: 0.3rem;
+  border-radius: 1.65rem;
+  background: var(--ds-glass-strong); border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: var(--ds-glass-filter); backdrop-filter: var(--ds-glass-filter);
+  box-shadow: 0 16px 40px -18px rgba(16, 41, 74, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.ds-bottomnav__item {
+  position: relative; flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.12rem;
+  border-radius: 1.3rem; border: 0; background: transparent; cursor: pointer; text-decoration: none;
+  font-size: 0.68rem; font-weight: 800; color: var(--c-body);
+  transition: color var(--ds-dur-fast) ease, background-color var(--ds-dur) ease, transform var(--ds-dur-fast) var(--ds-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-bottomnav__item:active { transform: scale(0.94); }
+.ds-bottomnav__item.is-active { color: var(--c-primary-deep); background: color-mix(in srgb, var(--c-primary) 11%, #fff); }
+.ds-bottomnav__item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-bottomnav__accent {
+  display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 999px;
+  background: linear-gradient(135deg, var(--c-accent), var(--c-primary-deep)); color: #fff; box-shadow: var(--shadow-btn);
+}
+.ds-bottomnav__item .ds-badge { position: absolute; top: 0.2rem; inset-inline-end: calc(50% - 1.7rem); }
+
+@media (min-width: 1024px) {
+  .ds-sidebar { display: flex; }
+  .ds-bottomnav, .ds-only-mobile { display: none !important; }
+  .ds-main { padding: 0.875rem 1.25rem 5.5rem calc(var(--ds-sidebar-w) + 2.1rem); transition: padding var(--ds-dur) var(--ds-ease); }
+  .ds-header { top: 0.875rem; }
+  .ds-app[data-collapsed="true"] { --ds-sidebar-w: var(--ds-sidebar-w-collapsed); --ds-account-h: 6.6rem; }
+  .ds-app[data-collapsed="true"] .ds-sidebar__head { flex-direction: column; padding-inline: 0.5rem; }
+  .ds-app[data-collapsed="true"] .ds-nav-item { justify-content: center; padding-inline: 0; }
+  .ds-app[data-collapsed="true"] :is(.ds-nav-item__label, .ds-nav-group__title, .ds-hide-collapsed) { display: none; }
+  .ds-app[data-collapsed="true"] .ds-nav-group { padding-top: 0.5rem; }
+  .ds-app[data-collapsed="true"] .ds-nav-group + .ds-nav-group::before { content: ""; display: block; width: 0.3rem; height: 0.3rem; margin: 0 auto 0.55rem; border-radius: 999px; background: color-mix(in srgb, var(--c-body) 35%, transparent); }
+  .ds-app[data-collapsed="true"] .ds-nav-item .ds-badge { position: absolute; top: 0.15rem; inset-inline-end: 0.55rem; }
+  .ds-app[data-collapsed="true"] .ds-sidebar__account { align-items: center; padding: 0.5rem 0.3rem; gap: 0.4rem; }
+}
+@media (max-width: 1023.98px) {
+  .ds-only-desktop { display: none !important; }
+  /* عناصر شناور نباید روی نوار پایین قرار بگیرند */
+  html[data-bottomnav="1"] .ds-fab { display: none; }
+}
+
+/* ───────────────────────── Sheet / Modal ───────────────────────── */
+.ds-sheet-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(16, 41, 74, 0.34); animation: ds-fade var(--ds-dur) ease both; }
+.ds-sheet {
+  position: fixed; z-index: 81; left: 0; right: 0; bottom: 0;
+  max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0.6rem 1rem calc(1rem + var(--ds-safe-b));
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--ds-glass-strong); border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: var(--ds-glass-filter); backdrop-filter: var(--ds-glass-filter);
+  box-shadow: var(--ds-shadow-lg);
+  animation: ds-sheet-up var(--ds-dur) var(--ds-ease) both;
+}
+.ds-sheet__grip { width: 2.75rem; height: 0.3rem; margin: 0 auto 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--c-body) 30%, transparent); }
+@media (min-width: 768px) {
+  .ds-sheet {
+    left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%);
+    width: min(34rem, 92vw); max-height: 86dvh; padding: 1.25rem;
+    border-radius: var(--ds-radius-card);
+    animation: ds-pop var(--ds-dur) var(--ds-ease) both;
+  }
+  .ds-sheet[data-size="lg"] { width: min(52rem, 94vw); }
+  .ds-sheet__grip { display: none; }
+}
+
+/* ───────────────────────── دستیار شناور ───────────────────────── */
+.ds-fab {
+  position: fixed; z-index: 60; right: 1.25rem; bottom: calc(1.25rem + var(--ds-safe-b));
+  display: inline-flex; align-items: center; gap: 0; height: 3.5rem; padding: 0 0.5rem;
+  border-radius: 999px; cursor: pointer; color: var(--c-ink);
+  background: var(--ds-glass-strong); border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: var(--ds-glass-filter); backdrop-filter: var(--ds-glass-filter);
+  box-shadow: 0 18px 40px -16px rgba(16, 41, 74, 0.5), inset 0 1px 0 #fff;
+  transition: transform var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur) ease;
+}
+.ds-fab:hover { transform: translateY(-2px); }
+.ds-fab:active { transform: scale(0.96); }
+.ds-fab:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 3px; }
+.ds-fab__orb { position: relative; display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: linear-gradient(135deg, var(--c-accent), var(--c-primary-deep)); color: #fff; }
+.ds-fab[data-busy="true"] .ds-fab__orb { animation: ds-pulse-ring 1.4s ease-out infinite; }
+.ds-fab__dot { position: absolute; top: -0.1rem; inset-inline-end: -0.1rem; width: 0.8rem; height: 0.8rem; border-radius: 999px; background: #c0392b; border: 2px solid #fff; }
+/* کپسول افقی شیشه‌ای با لیبل همیشه‌قابل‌مشاهده؛ وضعیت توجه با پالس ظریف مشخص می‌شود */
+.ds-fab { gap: 0.55rem; }
+.ds-fab__label { padding-inline-end: 0.6rem; font-size: 0.85rem; font-weight: 800; white-space: nowrap; }
+.ds-fab[data-attn="true"] { box-shadow: 0 18px 40px -16px rgba(16, 41, 74, 0.5), 0 0 0 3px color-mix(in srgb, var(--c-accent) 30%, transparent), inset 0 1px 0 #fff; }
+@media (max-width: 767.98px) {
+  .ds-fab { right: 0.9rem; height: 3.1rem; }
+  .ds-fab__orb { width: 2.2rem; height: 2.2rem; }
+  .ds-fab__label { font-size: 0.78rem; padding-inline-end: 0.4rem; }
+}
+
+.ds-dock {
+  position: fixed; z-index: 70; right: 1.25rem; bottom: 1.25rem;
+  width: 26rem; height: min(41rem, calc(100dvh - 2.5rem));
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 1.75rem;
+  background: var(--ds-glass-strong); border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: var(--ds-glass-filter); backdrop-filter: var(--ds-glass-filter);
+  box-shadow: var(--ds-shadow-lg), inset 0 1px 0 #fff;
+  animation: ds-dock-in var(--ds-dur) var(--ds-ease) both;
+  transition: width var(--ds-dur) var(--ds-ease), height var(--ds-dur) var(--ds-ease);
+}
+.ds-dock[data-size="large"] { width: min(58rem, calc(100vw - 2.5rem)); height: calc(100dvh - 2.5rem); }
+.ds-dock__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; padding: 0.6rem 0.75rem 0.5rem 0.6rem; }
+.ds-dock__body { flex: 1; min-height: 0; display: flex; }
+.ds-chat { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ds-chat__log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0.85rem; padding: 0.5rem 0.9rem 0.9rem; }
+.ds-chat__composer { flex: none; padding: 0.5rem 0.75rem calc(0.75rem + var(--ds-safe-b)); }
+.ds-chat__composer textarea, .ds-chat__composer textarea.input { resize: none; min-height: 3.1rem; }
+.ds-bubble { max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.65rem 0.95rem; border-radius: 1.3rem; font-size: 0.9rem; line-height: 1.9; animation: ds-rise var(--ds-dur) var(--ds-ease) backwards; }
+.ds-bubble--user { align-self: flex-start; background: var(--c-ink); color: #fff; border-end-start-radius: 0.45rem; }
+.ds-bubble--assistant { align-self: flex-end; background: #fff; color: var(--c-ink); border: 1px solid var(--c-line); border-end-end-radius: 0.45rem; box-shadow: var(--ds-shadow-sm); }
+.ds-typing { display: inline-flex; gap: 0.25rem; align-items: center; }
+.ds-typing i { width: 0.4rem; height: 0.4rem; border-radius: 999px; background: var(--c-primary); animation: ds-breathe 1s ease-in-out infinite; }
+.ds-typing i:nth-child(2) { animation-delay: 0.15s; }
+.ds-typing i:nth-child(3) { animation-delay: 0.3s; }
+@media (max-width: 767.98px) {
+  .ds-dock, .ds-dock[data-size="large"] { inset: 0; width: auto; height: auto; border-radius: 0; border: 0; padding-top: var(--ds-safe-t); background: linear-gradient(180deg, #f4faff, #e9f4fd); }
+}
+
+/* ───────────────────────── خط زمانی مسیر ───────────────────────── */
+.ds-timeline { position: relative; display: flex; flex-direction: column; gap: 0.9rem; padding-inline-start: 2.6rem; }
+.ds-timeline::before { content: ""; position: absolute; inset-block: 0.6rem; inset-inline-start: 1.05rem; width: 2px; border-radius: 2px; background: linear-gradient(to bottom, var(--c-line-strong), var(--c-line)); }
+.ds-timeline__node { position: absolute; inset-inline-start: -2.6rem; top: 0.9rem; display: flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; border-radius: 999px; background: #fff; border: 2px solid var(--c-line-strong); color: var(--c-body); font-size: 0.78rem; font-weight: 900; }
+.ds-timeline__item { position: relative; }
+.ds-timeline__item[data-state="done"] .ds-timeline__node { background: #e7f5f0; border-color: #2f8d7c; color: #256b5e; }
+.ds-timeline__item[data-state="active"] .ds-timeline__node { background: var(--c-primary); border-color: var(--c-primary); color: #fff; box-shadow: var(--shadow-btn); }
+
+/* ───────────────────────── لودینگ اختصاصی ───────────────────────── */
+.ds-loader {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
+  background-color: var(--c-bg);
+  background-image: linear-gradient(180deg, rgba(232, 245, 255, 0.55), rgba(241, 249, 255, 0.82)), var(--sky-image);
+  background-size: cover; background-position: center top;
+  color: var(--c-ink); overflow: hidden;
+  animation: ds-fade var(--ds-dur) ease 120ms backwards;
+}
+.ds-loader[data-leaving="true"] { animation: ds-fade-out var(--ds-dur) ease forwards; pointer-events: none; }
+.ds-loader--inline { position: relative; inset: auto; z-index: 1; min-height: 60dvh; border-radius: var(--ds-radius-card); background: transparent; animation-delay: 180ms; }
+.ds-loader__clouds { position: absolute; inset: 0; pointer-events: none; }
+.ds-loader__clouds i { position: absolute; display: block; border-radius: 999px; background: rgba(255, 255, 255, 0.8); filter: blur(22px); animation: ds-drift 9s ease-in-out infinite alternate; }
+.ds-loader__clouds i:nth-child(1) { width: 34vw; height: 9vw; top: 18%; left: 8%; }
+.ds-loader__clouds i:nth-child(2) { width: 26vw; height: 7vw; top: 64%; right: 10%; animation-duration: 12s; animation-direction: alternate-reverse; }
+.ds-loader__clouds i:nth-child(3) { width: 20vw; height: 6vw; top: 38%; right: 28%; opacity: 0.7; animation-duration: 15s; }
+.ds-loader__core { position: relative; display: flex; align-items: center; justify-content: center; width: 6.5rem; height: 6.5rem; margin-bottom: 0.6rem; }
+.ds-loader__ring { position: absolute; inset: 0; border-radius: 999px; background: conic-gradient(from 0deg, transparent 0 62%, var(--c-accent) 82%, var(--c-primary-deep) 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); animation: ds-spin 1.6s linear infinite; }
+.ds-loader__mark { display: flex; align-items: center; justify-content: center; width: 4.9rem; height: 4.9rem; border-radius: 999px; background: rgba(255, 255, 255, 0.82); border: 1px solid #fff; box-shadow: var(--ds-shadow-md); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: ds-breathe 2.6s ease-in-out infinite; }
+.ds-loader__mark svg { width: 2.9rem; height: 2.9rem; }
+.ds-loader__brand { position: relative; font-size: 1.25rem; font-weight: 900; letter-spacing: -0.01em; }
+.ds-loader__label { position: relative; font-size: 0.85rem; font-weight: 600; color: var(--c-body); }
+.ds-loader__bar { position: relative; width: 8.5rem; height: 0.22rem; margin-top: 0.6rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--c-primary) 16%, #fff); }
+.ds-loader__bar span { position: absolute; inset-block: 0; right: 0; width: 45%; border-radius: 999px; background: linear-gradient(90deg, var(--c-accent), var(--c-primary-deep)); animation: ds-progress 1.5s var(--ds-ease) infinite; }
+html[data-loader="minimal"] :is(.ds-loader__clouds, .ds-loader__bar) { display: none; }
+html[data-loader="minimal"] .ds-loader { background-image: none; }
+
+/* اعلان شناور (Dynamic Island) — هماهنگ با سیستم */
+.ds-island { animation: ds-rise var(--ds-dur) var(--ds-ease) backwards; }
+
+/* جدول‌ها در محدوده‌ی اپ: اسکرول افقی داخلی به‌جای شکستن عرض صفحه */
+.ds-app :where(.overflow-x-auto) { overscroll-behavior-x: contain; scrollbar-width: thin; }
+.ds-app table { border-collapse: collapse; }
+
+/* ───────────────────────── کامپوزر مشترک چت‌ها ───────────────────────── */
+.ds-composer { flex: none; }
+.ds-composer__box {
+  position: relative;
+  display: flex; align-items: flex-end; gap: 0.5rem;
+  padding: 0.45rem 0.45rem 0.45rem 0.9rem;
+  padding-inline-start: 0.9rem;
+  border-radius: 1.6rem;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--c-line-strong);
+  box-shadow: var(--ds-shadow-sm);
+  transition: border-color var(--ds-dur-fast) ease, box-shadow var(--ds-dur-fast) ease;
+}
+.ds-composer__box:focus-within {
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 14%, transparent), var(--ds-shadow-sm);
+}
+.ds-composer__input {
+  flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: 0.9rem; line-height: 1.8; color: var(--c-ink);
+  padding: 0.35rem 0.15rem; max-height: 10rem;
+}
+.ds-composer__input::placeholder { color: #7b94b1; }
+.ds-composer__input:disabled { opacity: 0.6; }
+.ds-composer__send {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep)); color: #fff;
+  box-shadow: var(--shadow-btn);
+  transition: transform var(--ds-dur-fast) var(--ds-ease), filter var(--ds-dur-fast) ease, opacity var(--ds-dur-fast) ease;
+}
+.ds-composer__send:hover:not(:disabled) { filter: brightness(1.06); }
+.ds-composer__send:active:not(:disabled) { transform: scale(0.93); }
+.ds-composer__send:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.ds-composer__send:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+/* دکمه‌ی شناور «رفتن به آخرین پیام» داخل تاریخچه */
+.ds-jump {
+  position: sticky; bottom: 0.5rem; z-index: 2;
+  display: inline-flex; align-items: center; gap: 0.4rem; align-self: center;
+  min-height: 2.3rem; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-strong); color: var(--c-primary-deep);
+  font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  -webkit-backdrop-filter: var(--ds-glass-filter); backdrop-filter: var(--ds-glass-filter);
+  box-shadow: var(--ds-shadow-md);
+  animation: ds-dock-in var(--ds-dur) var(--ds-ease) both;
+}
+
+/* ساختار استاندارد چت: هدر ثابت بالا، تاریخچه با اسکرول مستقل، کامپوزر ثابت پایین */
+.ds-chatframe { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.ds-chatframe__log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0.85rem; }
+.ds-chatframe__foot { flex: none; padding-top: 0.5rem; }
+
+/* ───────────────────────── اعلان شناور مشکی ───────────────────────── */
+@keyframes ds-island-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.96); }
+  60% { opacity: 1; transform: translateY(2px) scale(1.005); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ds-island-expand {
+  from { opacity: 0.4; transform: scaleY(0.92); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+.ds-island {
+  background: #000000; color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.65);
+  transform-origin: top center;
+  animation: ds-island-in calc(420ms * var(--ds-motion-scale)) var(--ds-ease) both;
+}
+.ds-island__body { animation: ds-island-expand calc(380ms * var(--ds-motion-scale)) var(--ds-ease) both; overflow: hidden; }
+html[data-motion="off"] .ds-island, html[data-motion="off"] .ds-island__body { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ds-island, .ds-island__body { animation: none; } }

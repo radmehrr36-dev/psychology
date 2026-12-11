@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════════════════════════════════
+   سطوح مات آریاسازه — جایگزین نسخه‌ی «Liquid Glass».
+   نام کلاس‌ها حفظ شده تا پنل‌ها و صفحات داخلی بدون تغییر کار کنند،
+   اما هیچ backdrop-filter، براقیت یا شفافیت مصنوعی وجود ندارد.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --glass-line: var(--c-line);
+  --glass-shadow: var(--shadow-card);
+  --glass-shadow-hover: var(--shadow-card-hover);
+  --liquid-focus: 0 0 0 3px color-mix(in srgb, var(--c-primary) 30%, transparent);
+}
+
+.sky-app, .sky-internal, .panel-theme { isolation: isolate; }
+.sky-app { position: relative; background: transparent; }
+.sky-app > main, .sky-app > footer { position: relative; z-index: 1; }
+.sky-internal, .panel-theme { background: var(--c-bg); }
+.sky-internal > main, .sky-internal > footer, .panel-theme > div:not(.sky-scene) { position: relative; z-index: 1; }
+.sky-auth { background: var(--c-bg); }
+
+.sky-scene { pointer-events: none; user-select: none; position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.sky-scene::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 62rem;
+  background: var(--sky-image) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
+}
+.sky-scene--hero::before { opacity: 0.95; }
+.sky-scene--subtle::before { opacity: 0.55; }
+.sky-scene--dashboard::before { opacity: 0.25; }
+.sky-auth .sky-scene--subtle::before { opacity: 0.6; }
+
+/* سطوح */
+.glass, .liquid-surface, .card-glass {
+  border: 1px solid var(--c-line);
+  box-shadow: var(--shadow-card);
+  background: var(--c-surface);
+  border-radius: var(--radius-2xl);
+}
+.glass-header { background: var(--c-surface); border: 1px solid var(--c-line); box-shadow: 0 8px 20px -16px rgba(16, 41, 74, 0.3); border-radius: var(--radius-xl); }
+.card-glass-elevated { background: var(--c-surface); border: 1px solid var(--c-line); box-shadow: var(--shadow-card-hover); border-radius: var(--radius-2xl); }
+.chip-glass { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-md); }
+.panel, .liquid-surface--work { background: var(--c-surface); border: 1px solid var(--c-line); box-shadow: var(--shadow-card); border-radius: var(--radius-2xl); }
+.liquid-surface--content { background: #f6fafe; border: 1px solid var(--c-line); border-radius: var(--radius-xl); }
+.liquid-surface--modal { background: var(--c-surface); border: 1px solid var(--c-line); box-shadow: var(--shadow-pop); border-radius: var(--radius-2xl); }
+.card-glass:is(a, button):hover, a.card-glass-elevated:hover, .liquid-surface:is(a, button):hover { border-color: var(--c-line-strong); }
+
+/* کنترل‌ها */
+.liquid-control {
+  border: 1px solid transparent; cursor: pointer; text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.liquid-control:active { transform: translateY(1px); }
+.liquid-control:focus-visible { outline: none; box-shadow: var(--liquid-focus); }
+.liquid-control:disabled, .liquid-control[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.liquid-control--primary { background: var(--c-primary); color: #fff; box-shadow: var(--shadow-btn); }
+.liquid-control--primary:hover { background: var(--c-primary-deep); }
+.liquid-control--secondary { background: var(--c-surface); color: var(--c-primary-deep); border-color: var(--c-line-strong); }
+.liquid-control--secondary:hover { background: var(--c-soft); }
+.liquid-control--ghost { background: var(--c-soft); color: var(--c-body); }
+.liquid-control--ghost:hover { background: color-mix(in srgb, var(--c-primary) 16%, #fff); color: var(--c-primary-deep); }
+.liquid-control--danger { background: #fbeceb; color: #8f322d; border-color: #f3c7c3; }
+.liquid-control--danger:hover { background: #f6d9d6; }
+.bg-coral { background: var(--c-primary); color: #fff; }
+
+.liquid-badge { border: 1px solid var(--c-line); background: var(--c-soft); color: var(--c-body); border-radius: var(--radius-md); }
+
+.input-field {
+  width: 100%; min-height: 2.75rem; padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-lg); border: 1px solid var(--c-line);
+  background: var(--c-surface); color: var(--c-ink); font-size: 0.9375rem; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-field:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 14%, transparent); }
+
+:where(.sky-app, .sky-internal, .panel-theme, .admin-theme) :is(input, textarea, select):focus-visible {
+  outline: none; border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 14%, transparent);
+}
+:where(.sky-app, .sky-internal, .panel-theme, .admin-theme) :is(input, textarea, select)::placeholder { color: #7b94b1; }
+:where(.sky-app, .sky-internal, .panel-theme, .admin-theme) select option { color: var(--c-ink); background: #fff; }
+
+.liquid-modal, :is([role="dialog"], [role="alertdialog"], [role="menu"]):is([class^="bg-white"], [class*=" bg-white"]) {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  box-shadow: var(--shadow-pop);
+}
+
+/* پنل مدیریت */
+.admin-theme { background: var(--color-adm-bg); }
+.admin-theme :is(aside, header)[class*="bg-white"] { background-color: var(--c-surface); border-color: var(--c-line); }
+.admin-theme :is([role="dialog"], [role="alertdialog"])[class*="bg-white"] { background-color: var(--c-surface); }
+.admin-theme thead tr, .admin-theme tbody tr:hover { background-color: color-mix(in srgb, var(--c-primary) 6%, #fff); }
+.admin-theme tbody tr { border-color: var(--c-line); }
+.admin-theme .adm-skeleton { background: linear-gradient(90deg, #dfedf6 25%, #f5fbff 37%, #dfedf6 63%); background-size: 200% 100%; animation: adm-shimmer 1.4s ease-in-out infinite; }
+.admin-theme [role="tooltip"] { background: #133754; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
