@@ -1,1 +1,1 @@
-Trigger extraction of the newest uploaded project ZIP.
+Run extraction again using the safe artifact workflow.
