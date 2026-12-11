@@ -1,0 +1,36 @@
+name: Extract latest project ZIP
+on:
+  push:
+    paths:
+      - ".github/workflows/extract-latest-project.yml"
+      - "run-extraction-now.txt"
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract newest ZIP archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(find . -maxdepth 1 -type f -name '*.zip' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
+          if [ -z "$archive" ]; then echo "No ZIP archive found at repository root"; exit 1; fi
+          rm -rf extracted-project
+          mkdir -p extracted-project
+          unzip -q "$archive" -d extracted-project
+          echo "Selected archive: $archive"
+          echo "File count: $(find extracted-project -type f | wc -l)"
+          echo "Disk usage: $(du -sh extracted-project | cut -f1)"
+          find extracted-project -maxdepth 2 -type f | head -80
+      - name: Commit extracted project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f extracted-project
+          if git diff --cached --quiet; then echo "No extracted-file changes"; exit 0; fi
+          git commit -m "Extract latest project archive"
+          git push
