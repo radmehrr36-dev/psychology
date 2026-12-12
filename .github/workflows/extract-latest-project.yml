@@ -2,6 +2,10 @@ name: Extract latest project ZIP
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'run-github-repository-files*.zip'
+      - '.github/workflows/extract-latest-project.yml'
 
 permissions:
   contents: read
