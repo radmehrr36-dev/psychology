@@ -83,7 +83,7 @@ jobs:
       - name: Diagnose MySQL connectivity
         working-directory: ${{ env.PROJECT_DIR }}/server
         run: |
-          node --input-type=module -e 'import mysql from "mysql2/promise"; try { const c = await mysql.createConnection(process.env.DATABASE_URL); console.log("Direct MySQL URI connection: OK"); await c.end(); } catch (e) { console.error("Direct MySQL URI connection failed:", e); process.exit(1); }'
+          node --input-type=module -e 'import mysql from "mysql2/promise"; for (const [label, config] of [["URI string", process.env.DATABASE_URL], ["project config { uri }", { uri: process.env.DATABASE_URL }]]) { const p = mysql.createPool(config); try { const c = await p.getConnection(); console.log(label + ": OK"); c.release(); } catch (e) { console.error(label + " failed:", e.code, e.message); } finally { await p.end(); } }'
 
       - name: Apply MySQL migrations
         working-directory: ${{ env.PROJECT_DIR }}/server
