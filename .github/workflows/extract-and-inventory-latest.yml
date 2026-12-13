@@ -1,0 +1,72 @@
+name: Extract and inventory latest project ZIP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract-and-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest uploaded ZIP
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*.zip' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
+          if [ -z "${ZIP_FILE}" ]; then
+            echo "No ZIP archive found in repository root."
+            exit 1
+          fi
+          echo "zip_file=${ZIP_FILE#./}" >> "$GITHUB_OUTPUT"
+          echo "Selected archive: ${ZIP_FILE}"
+          unzip -t "$ZIP_FILE"
+
+      - name: Extract project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted-project
+          unzip -q "${{ steps.archive.outputs.zip_file }}" -d extracted-project
+          echo "Extracted archive: ${{ steps.archive.outputs.zip_file }}" > extraction-report.txt
+          echo "Extracted file count: $(find extracted-project -type f | wc -l)" >> extraction-report.txt
+          echo "Directory count: $(find extracted-project -type d | wc -l)" >> extraction-report.txt
+          echo >> extraction-report.txt
+          echo "=== FILE INVENTORY ===" >> extraction-report.txt
+          find extracted-project -type f -printf '%P\t%s bytes\n' | sort >> extraction-report.txt
+
+      - name: Generate project and migration indicators
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "=== ROOT CONTENTS ==="
+            find extracted-project -maxdepth 2 -type f | sort | head -n 500
+            echo
+            echo "=== PACKAGE / BUILD CONFIGS ==="
+            find extracted-project -type f \( -name package.json -o -name pnpm-lock.yaml -o -name package-lock.json -o -name yarn.lock -o -name vite.config.ts -o -name tsconfig.json \) -print
+            echo
+            echo "=== DATABASE / BACKEND FILES ==="
+            find extracted-project -type f | grep -Ei '(migration|schema|drizzle|prisma|knex|sequelize|mysql|postgres|supabase|\.sql$|\.env\.example$|docker-compose|Dockerfile|backend|server/)' | sort || true
+            echo
+            echo "=== SUPABASE REFERENCE COUNTS (SOURCE ONLY) ==="
+            grep -RohE 'supabase|createClient|\.from\(|\.rpc\(|functions\.invoke|storage\.from|channel\(' extracted-project --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' 2>/dev/null | sort | uniq -c | sort -nr || true
+          } > technical-indicators.txt
+
+      - name: Upload complete extracted project and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: extracted-project-and-inventory
+          path: |
+            extracted-project/
+            extraction-report.txt
+            technical-indicators.txt
+          if-no-files-found: error
+          retention-days: 7
