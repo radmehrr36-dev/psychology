@@ -20,7 +20,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*.zip' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
+          ZIP_FILE=""
+          BEST_TS=0
+          for candidate in ./*.zip; do
+            [ -f "$candidate" ] || continue
+            ts="$(git log -1 --format=%ct -- "$candidate" 2>/dev/null || echo 0)"
+            if [ "$ts" -ge "$BEST_TS" ]; then
+              BEST_TS="$ts"
+              ZIP_FILE="$candidate"
+            fi
+          done
           if [ -z "${ZIP_FILE}" ]; then
             echo "No ZIP archive found in repository root."
             exit 1
@@ -35,6 +44,11 @@ jobs:
           set -euo pipefail
           mkdir -p extracted-project
           unzip -q "${{ steps.archive.outputs.zip_file }}" -d extracted-project
+          find extracted-project -type f -name '.env*' \
+            ! -name '.env.example' \
+            ! -name '.env.sample' \
+            ! -name '.env.template' \
+            -delete
           echo "Extracted archive: ${{ steps.archive.outputs.zip_file }}" > extraction-report.txt
           echo "Extracted file count: $(find extracted-project -type f | wc -l)" >> extraction-report.txt
           echo "Directory count: $(find extracted-project -type d | wc -l)" >> extraction-report.txt
