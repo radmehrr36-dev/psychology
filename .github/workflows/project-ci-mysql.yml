@@ -80,6 +80,11 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}/server
         run: npm test
 
+      - name: Diagnose MySQL connectivity
+        working-directory: ${{ env.PROJECT_DIR }}/server
+        run: |
+          node --input-type=module -e 'import mysql from "mysql2/promise"; try { const c = await mysql.createConnection(process.env.DATABASE_URL); console.log("Direct MySQL URI connection: OK"); await c.end(); } catch (e) { console.error("Direct MySQL URI connection failed:", e); process.exit(1); }'
+
       - name: Apply MySQL migrations
         working-directory: ${{ env.PROJECT_DIR }}/server
         run: npm run db:migrate
