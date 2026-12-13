@@ -45,12 +45,16 @@ jobs:
         with:
           node-version: 22
 
-      - name: Extract latest project archive
+      - name: Extract project archive and locate project root
         run: |
           mkdir -p work
           unzip -q "automate-github-project-deployment(4).zip" -d work
-          test -f work/extracted-project/package.json
-          echo "PROJECT_DIR=$GITHUB_WORKSPACE/work/extracted-project" >> "$GITHUB_ENV"
+          SERVER_PACKAGE="$(find work -type f -path '*/server/package.json' -print -quit)"
+          test -n "$SERVER_PACKAGE"
+          PROJECT_DIR="$(dirname "$(dirname "$SERVER_PACKAGE")")"
+          test -f "$PROJECT_DIR/package.json"
+          echo "PROJECT_DIR=$GITHUB_WORKSPACE/$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project root: $PROJECT_DIR"
 
       - name: Install frontend dependencies
         working-directory: ${{ env.PROJECT_DIR }}
