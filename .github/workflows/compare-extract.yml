@@ -19,6 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          rm -rf extracted/old extracted/modified
           mkdir -p extracted/old extracted/modified
           python - <<'PY'
           import zipfile
@@ -39,6 +40,7 @@ jobs:
                   z.extractall(destination)
               print(f"{archive}: extracted {sum(1 for p in destination.rglob('*') if p.is_file())} files")
           PY
+          find extracted -type f \( -name ".env" -o -name ".env.*" \) ! -name ".env.example" -delete
 
       - name: Create comparison report
         shell: bash
@@ -49,6 +51,9 @@ jobs:
 
           roots = {"old": Path("extracted/old"), "modified": Path("extracted/modified")}
           def inventory(root):
+              entries = list(root.iterdir())
+              if len(entries) == 1 and entries[0].is_dir():
+                  root = entries[0]
               result = {}
               for p in root.rglob("*"):
                   if p.is_file():
@@ -63,6 +68,7 @@ jobs:
           changed = [p for p in common if old[p] != new[p]]
           lines = [
               "# ZIP comparison report", "",
+              "> The single top-level folder inside each archive is ignored when matching relative paths. Sensitive .env files are excluded from the extracted copy.", "",
               f"- Old archive files: {len(old)}",
               f"- Modified archive files: {len(new)}",
               f"- Same relative path: {len(common)}",
