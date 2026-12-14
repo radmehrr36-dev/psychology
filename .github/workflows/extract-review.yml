@@ -32,7 +32,7 @@ jobs:
 
           with ZipFile(archive) as zf:
               for info in zf.infolist():
-                  normalized = info.filename.replace("\\\\", "/").lstrip("/")
+                  normalized = info.filename.replace("\\", "/").lstrip("/")
                   rel = PurePosixPath(normalized)
                   if not normalized or ".." in rel.parts:
                       raise RuntimeError(f"Unsafe archive path: {info.filename!r}")
