@@ -1,0 +1,62 @@
+name: Extract Latest Project ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate latest project ZIP
+        id: locate
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*.zip' -printf '%f\n' | sort -V | tail -n 1)"
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found in the repository root."
+            exit 1
+          fi
+          echo "zip_file=$ZIP_FILE" >> "$GITHUB_OUTPUT"
+          echo "Selected archive: $ZIP_FILE"
+
+      - name: Extract project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted-project
+          unzip -q "./${{ steps.locate.outputs.zip_file }}" -d extracted-project
+          echo "Extraction completed."
+
+      - name: Create file inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "Selected archive: ${{ steps.locate.outputs.zip_file }}"
+            echo "Extracted files:"
+            find extracted-project -type f | sort
+            echo
+            echo "File count:"
+            find extracted-project -type f | wc -l
+            echo
+            echo "Directory count:"
+            find extracted-project -type d | wc -l
+          } > extracted-project-inventory.txt
+
+      - name: Upload extracted project and inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: extracted-project-and-inventory
+          path: |
+            extracted-project/
+            extracted-project-inventory.txt
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
