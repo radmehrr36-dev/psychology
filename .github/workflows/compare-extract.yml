@@ -1,0 +1,92 @@
+name: Extract and compare both project ZIPs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.zip'
+      - '.github/workflows/compare-extract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-compare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract both archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted/old extracted/modified
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          archives = {
+              "automate-github-project-deployment(5).zip": Path("extracted/old"),
+              "run-github-repository-zip1.zip": Path("extracted/modified"),
+          }
+          for archive, destination in archives.items():
+              path = Path(archive)
+              if not path.exists():
+                  raise SystemExit(f"Missing archive: {archive}")
+              with zipfile.ZipFile(path) as z:
+                  bad = z.testzip()
+                  if bad:
+                      raise SystemExit(f"Corrupt member in {archive}: {bad}")
+                  z.extractall(destination)
+              print(f"{archive}: extracted {sum(1 for p in destination.rglob('*') if p.is_file())} files")
+          PY
+
+      - name: Create comparison report
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          roots = {"old": Path("extracted/old"), "modified": Path("extracted/modified")}
+          def inventory(root):
+              result = {}
+              for p in root.rglob("*"):
+                  if p.is_file():
+                      rel = p.relative_to(root).as_posix()
+                      result[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+              return result
+
+          old, new = inventory(roots["old"]), inventory(roots["modified"])
+          common = sorted(old.keys() & new.keys())
+          added = sorted(new.keys() - old.keys())
+          removed = sorted(old.keys() - new.keys())
+          changed = [p for p in common if old[p] != new[p]]
+          lines = [
+              "# ZIP comparison report", "",
+              f"- Old archive files: {len(old)}",
+              f"- Modified archive files: {len(new)}",
+              f"- Same relative path: {len(common)}",
+              f"- Added in modified: {len(added)}",
+              f"- Missing from modified: {len(removed)}",
+              f"- Content changed: {len(changed)}", "",
+              "## Changed files", *([f"- `{p}`" for p in changed] or ["- None"]),
+              "", "## Added in modified", *([f"- `{p}`" for p in added] or ["- None"]),
+              "", "## Missing from modified", *([f"- `{p}`" for p in removed] or ["- None"]),
+          ]
+          Path("ZIP-COMPARISON-REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Commit extracted files and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extracted ZIP-COMPARISON-REPORT.md
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+          else
+            git commit -m "Extract and compare uploaded project archives"
+            git push
+          fi
