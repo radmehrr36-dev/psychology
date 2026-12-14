@@ -3,9 +3,6 @@ name: Extract and compare both project ZIPs
 on:
   push:
     branches: [main]
-    paths:
-      - '*.zip'
-      - '.github/workflows/compare-extract.yml'
   workflow_dispatch:
 
 permissions:
