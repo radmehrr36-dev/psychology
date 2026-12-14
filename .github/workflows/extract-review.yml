@@ -1,0 +1,34 @@
+name: Extract review ZIP
+
+on:
+  push:
+    paths:
+      - ".github/workflows/extract-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project archive
+        run: |
+          test -f ariasaze-review.zip
+          mkdir -p extracted-review
+          unzip -q ariasaze-review.zip -d extracted-review
+          echo "Extracted files: $(find extracted-review -type f | wc -l)"
+          echo "Top-level entries:"
+          find extracted-review -mindepth 1 -maxdepth 2 -type d -o -type f | sort | head -200
+
+      - name: Upload extracted project
+        uses: actions/upload-artifact@v4
+        with:
+          name: ariasaze-review-extracted
+          path: extracted-review/
+          if-no-files-found: error
+          retention-days: 7
