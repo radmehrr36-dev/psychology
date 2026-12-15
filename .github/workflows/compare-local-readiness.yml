@@ -1,0 +1,61 @@
+name: Compare local readiness
+
+on:
+  push:
+    paths:
+      - '.github/workflows/compare-local-readiness.yml'
+      - 'extracted/version-4/**'
+      - 'extracted/version-5/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend build / ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['version-4', 'version-5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extracted/${{ matrix.version }}/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: extracted/${{ matrix.version }}
+        run: npm ci
+      - name: Build frontend
+        working-directory: extracted/${{ matrix.version }}
+        run: npm run build
+
+  backend:
+    name: Backend checks / ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['version-4', 'version-5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extracted/${{ matrix.version }}/server/package-lock.json
+      - name: Install backend dependencies
+        working-directory: extracted/${{ matrix.version }}/server
+        run: npm ci
+      - name: Typecheck backend
+        working-directory: extracted/${{ matrix.version }}/server
+        run: npm run typecheck
+      - name: Build backend
+        working-directory: extracted/${{ matrix.version }}/server
+        run: npm run build
+      - name: Unit tests
+        working-directory: extracted/${{ matrix.version }}/server
+        run: npm test
