@@ -1,0 +1,680 @@
+{
+ "categories": [
+  {
+   "id": "4f6a6a66-1fb3-4a7c-88ed-afdc68796381",
+   "slug": "personality",
+   "name": "شخصیت",
+   "kind": "test",
+   "description": null,
+   "sort_order": 1,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  },
+  {
+   "id": "b88dc0b1-0460-409b-9921-a7e2bb4dfb5f",
+   "slug": "self-growth",
+   "name": "رشد فردی",
+   "kind": "article",
+   "description": null,
+   "sort_order": 1,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  },
+  {
+   "id": "8bc8ee2f-ce23-48d8-be15-d4823bd57709",
+   "slug": "book-self-growth",
+   "name": "رشد فردی",
+   "kind": "book",
+   "description": null,
+   "sort_order": 1,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  },
+  {
+   "id": "26364e52-104e-4b55-8751-9bd5315755e7",
+   "slug": "stress",
+   "name": "استرس و هیجان",
+   "kind": "test",
+   "description": null,
+   "sort_order": 2,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  },
+  {
+   "id": "747412df-7611-42b9-a1ca-370b3db275e2",
+   "slug": "mindfulness",
+   "name": "ذهن‌آگاهی",
+   "kind": "article",
+   "description": null,
+   "sort_order": 2,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  },
+  {
+   "id": "4ead9fee-bc5c-4eff-91a1-b0c6c0346c63",
+   "slug": "book-psychology",
+   "name": "روان‌شناسی",
+   "kind": "book",
+   "description": null,
+   "sort_order": 2,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  },
+  {
+   "id": "ecccdbf0-91f8-49be-a6eb-8617d0af6655",
+   "slug": "communication",
+   "name": "ارتباط و روابط",
+   "kind": "test",
+   "description": null,
+   "sort_order": 3,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  },
+  {
+   "id": "581e9822-bab5-4e6c-b7f9-05b5e8f7f22a",
+   "slug": "psychology",
+   "name": "روان‌شناسی",
+   "kind": "article",
+   "description": null,
+   "sort_order": 3,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  },
+  {
+   "id": "6854cdbb-8693-4712-9416-d80d2f716632",
+   "slug": "cognition",
+   "name": "تمرکز و شناخت",
+   "kind": "test",
+   "description": null,
+   "sort_order": 4,
+   "created_at": "2026-12-14T17:14:22.967Z",
+   "updated_at": "2026-12-14T17:14:22.967Z"
+  }
+ ],
+ "site_sections": [
+  {
+   "id": "76da33b1-e517-44cd-99b0-a8396b9e2058",
+   "key": "layout",
+   "name": "ترتیب بخش‌های صفحه‌ی اصلی",
+   "config": {
+    "order": [
+     {
+      "key": "hero",
+      "enabled": true
+     },
+     {
+      "key": "testimonials",
+      "enabled": true
+     },
+     {
+      "key": "cta",
+      "enabled": true
+     },
+     {
+      "key": "tests",
+      "enabled": true
+     },
+     {
+      "key": "steps",
+      "enabled": true
+     },
+     {
+      "key": "gallery",
+      "enabled": true
+     },
+     {
+      "key": "map",
+      "enabled": true
+     }
+    ]
+   },
+   "draft_config": {
+    "order": [
+     {
+      "key": "hero",
+      "enabled": true
+     },
+     {
+      "key": "testimonials",
+      "enabled": true
+     },
+     {
+      "key": "cta",
+      "enabled": true
+     },
+     {
+      "key": "tests",
+      "enabled": true
+     },
+     {
+      "key": "steps",
+      "enabled": true
+     },
+     {
+      "key": "gallery",
+      "enabled": true
+     },
+     {
+      "key": "map",
+      "enabled": true
+     }
+    ]
+   },
+   "status": "published",
+   "sort_order": 0,
+   "published_at": "2026-12-14T17:14:22.971Z",
+   "updated_by": null,
+   "created_at": "2026-12-14T17:14:22.971Z",
+   "updated_at": "2026-12-14T17:14:22.971Z"
+  },
+  {
+   "id": "e1fa95e4-ffff-443b-aef4-34e667c40d1d",
+   "key": "hero",
+   "name": "بخش قهرمان",
+   "config": {
+    "eyebrow": "آریاسازه",
+    "primaryCta": {
+     "href": "#steps",
+     "label": "شروع مسیر من"
+    },
+    "titleLine1": "آرامش ذهن،",
+    "titleLine2": "آینده‌ای روشن‌تر",
+    "description": "آریاسازه مسیری هوشمند برای شناخت بهتر خود است: آزمون‌های خودشناسی، گزارش‌های شخصی، تمرین‌های روزانه و پیگیری رشد، با تکیه بر دانش روان‌شناسی و همراهی متخصصان.",
+    "secondaryCta": {
+     "href": "#assistant",
+     "label": "آشنایی با آریاسازه"
+    }
+   },
+   "draft_config": {
+    "eyebrow": "آریاسازه",
+    "primaryCta": {
+     "href": "#steps",
+     "label": "شروع مسیر من"
+    },
+    "titleLine1": "آرامش ذهن،",
+    "titleLine2": "آینده‌ای روشن‌تر",
+    "description": "آریاسازه مسیری هوشمند برای شناخت بهتر خود است: آزمون‌های خودشناسی، گزارش‌های شخصی، تمرین‌های روزانه و پیگیری رشد، با تکیه بر دانش روان‌شناسی و همراهی متخصصان.",
+    "secondaryCta": {
+     "href": "#assistant",
+     "label": "آشنایی با آریاسازه"
+    }
+   },
+   "status": "published",
+   "sort_order": 1,
+   "published_at": "2026-12-14T17:14:22.968Z",
+   "updated_by": null,
+   "created_at": "2026-12-14T17:14:22.968Z",
+   "updated_at": "2026-12-14T17:14:22.968Z"
+  },
+  {
+   "id": "80ad6ee6-44bf-4d4b-939d-95b038cd4fa3",
+   "key": "tests-heading",
+   "name": "عنوان بخش آزمون‌ها",
+   "config": {
+    "label": "آزمون‌های ما",
+    "title": "کتابخانه‌ی آزمون‌ها",
+    "description": "آزمون‌های کوتاه و کاربردی برای شناخت بهتر شخصیت، عادت‌ها، هیجان‌ها و سبک ارتباطی شما."
+   },
+   "draft_config": {
+    "label": "آزمون‌های ما",
+    "title": "کتابخانه‌ی آزمون‌ها",
+    "description": "آزمون‌های کوتاه و کاربردی برای شناخت بهتر شخصیت، عادت‌ها، هیجان‌ها و سبک ارتباطی شما."
+   },
+   "status": "published",
+   "sort_order": 2,
+   "published_at": "2026-12-14T17:14:22.968Z",
+   "updated_by": null,
+   "created_at": "2026-12-14T17:14:22.968Z",
+   "updated_at": "2026-12-14T17:14:22.968Z"
+  },
+  {
+   "id": "920be731-9a24-460e-a8e1-5b90bfbc7ce7",
+   "key": "cta",
+   "name": "بنر پایانی",
+   "config": {
+    "title": "ترکیبی از علم، فناوری و همراهی انسان",
+    "ctaHref": "#steps",
+    "ctaLabel": "شروع مسیر من",
+    "description": "آریاسازه با ترکیب دانش روان‌شناسی، ابزارهای هوشمند و طراحی تجربه، مسیر شناخت و رشد فردی را ساده‌تر و قابل‌پیگیری می‌کند."
+   },
+   "draft_config": {
+    "title": "ترکیبی از علم، فناوری و همراهی انسان",
+    "ctaHref": "#steps",
+    "ctaLabel": "شروع مسیر من",
+    "description": "آریاسازه با ترکیب دانش روان‌شناسی، ابزارهای هوشمند و طراحی تجربه، مسیر شناخت و رشد فردی را ساده‌تر و قابل‌پیگیری می‌کند."
+   },
+   "status": "published",
+   "sort_order": 3,
+   "published_at": "2026-12-14T17:14:22.968Z",
+   "updated_by": null,
+   "created_at": "2026-12-14T17:14:22.968Z",
+   "updated_at": "2026-12-14T17:14:22.968Z"
+  },
+  {
+   "id": "23b0a5da-ee89-4060-ac7f-f61b40e8e4ba",
+   "key": "steps-heading",
+   "name": "عنوان بخش «چگونه کار می‌کند؟»",
+   "config": {
+    "label": "مسیر شما",
+    "title": "چگونه کار می‌کند؟",
+    "description": "از اولین آزمون تا پیگیری پیشرفت، پنج گام ساده و روشن."
+   },
+   "draft_config": {
+    "label": "مسیر شما",
+    "title": "چگونه کار می‌کند؟",
+    "description": "از اولین آزمون تا پیگیری پیشرفت، پنج گام ساده و روشن."
+   },
+   "status": "published",
+   "sort_order": 4,
+   "published_at": "2026-12-14T17:14:22.970Z",
+   "updated_by": null,
+   "created_at": "2026-12-14T17:14:22.970Z",
+   "updated_at": "2026-12-14T17:14:22.970Z"
+  },
+  {
+   "id": "18ebbb3e-cbbf-4c43-b715-75f8ac0ef0c0",
+   "key": "map",
+   "name": "نقشه‌ی رشد",
+   "config": {
+    "title": "نقشه‌ی رشد فردی",
+    "description": "نتایج آزمون‌ها، ثبت‌های روزانه‌ی شما و پیشنهادهای هوشمند، در یک نقشه کنار هم می‌نشینند تا بدانید در هر حوزه کجا هستید و قدم بعدی چیست."
+   },
+   "draft_config": {
+    "title": "نقشه‌ی رشد فردی",
+    "description": "نتایج آزمون‌ها، ثبت‌های روزانه‌ی شما و پیشنهادهای هوشمند، در یک نقشه کنار هم می‌نشیند تا بدانید در هر حوزه کجا هستید و قدم بعدی چیست."
+   },
+   "status": "published",
+   "sort_order": 5,
+   "published_at": "2026-12-14T17:14:22.970Z",
+   "updated_by": null,
+   "created_at": "2026-12-14T17:14:22.970Z",
+   "updated_at": "2026-12-14T17:14:22.970Z"
+  },
+  {
+   "id": "4fa98fdf-3269-419f-bbcf-fac63c03a45a",
+   "key": "testimonials",
+   "name": "بخش «شناخت بهتر خود»",
+   "config": {
+    "items": [
+     {
+      "id": "t1",
+      "subline": "قالب شخصی برای رسیدن به تعادل",
+      "headline": "آلبوم لحظه‌ها",
+      "imageAlt": "کوه‌های آرام در مه",
+      "imageUrl": "/images/map-card.jpg",
+      "showPlay": true,
+      "actionHref": "#map",
+      "actionLabel": "مشاهده"
+     },
+     {
+      "id": "t2",
+      "subline": "برنامه‌ی متناسب با سبک خودت",
+      "headline": "گذرنامه‌ی آرامش",
+      "imageAlt": "کوه‌های آرام در مه",
+      "imageUrl": "/images/map-card.jpg",
+      "showPlay": true,
+      "actionHref": "#tests",
+      "actionLabel": "بیشتر"
+     }
+    ]
+   },
+   "draft_config": {
+    "items": [
+     {
+      "id": "t1",
+      "subline": "قالب شخصی برای رسیدن به تعادل",
+      "headline": "آلبوم لحظه‌ها",
+      "imageAlt": "کوه‌های آرام در مه",
+      "imageUrl": "/images/map-card.jpg",
+      "showPlay": true,
+      "actionHref": "#map",
+      "actionLabel": "مشاهده"
+     },
+     {
+      "id": "t2",
+      "subline": "برنامه‌ی متناسب با سبک خودت",
+      "headline": "گذرنامه‌ی آرامش",
+      "imageAlt": "کوه‌های آرام در مه",
+      "imageUrl": "/images/map-card.jpg",
+      "showPlay": true,
+      "actionHref": "#tests",
+      "actionLabel": "بیشتر"
+     }
+    ]
+   },
+   "status": "published",
+   "sort_order": 6,
+   "published_at": "2026-12-14T17:14:22.971Z",
+   "updated_by": null,
+   "created_at": "2026-12-14T17:14:22.971Z",
+   "updated_at": "2026-12-14T17:14:22.971Z"
+  },
+  {
+   "id": "415f0599-c233-4bc5-bb93-e4e9732b1749",
+   "key": "gallery",
+   "name": "گالری «بهتر شناخت خود، آغاز تغییر است»",
+   "config": {
+    "items": []
+   },
+   "draft_config": {
+    "items": []
+   },
+   "status": "published",
+   "sort_order": 7,
+   "published_at": "2026-12-14T17:14:22.971Z",
+   "updated_by": null,
+   "created_at": "2026-12-14T17:14:22.971Z",
+   "updated_at": "2026-12-14T17:14:22.971Z"
+  }
+ ],
+ "site_navigation": [
+  {
+   "id": "79921775-8a04-4729-b69b-17dcc725a491",
+   "location": "footer_primary",
+   "label": "خانه",
+   "href": "/",
+   "icon": null,
+   "sort_order": 1,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "9114946d-2f53-4b26-be82-c3cac9443bab",
+   "location": "footer_content",
+   "label": "مقالات",
+   "href": "/articles",
+   "icon": null,
+   "sort_order": 1,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "143d13ed-4166-4696-bfb0-6c5130739f27",
+   "location": "header",
+   "label": "خانه",
+   "href": "/",
+   "icon": null,
+   "sort_order": 1,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "ee53726f-9693-4f60-b2d6-4a05f8b9c1f2",
+   "location": "social",
+   "label": "اینستاگرام",
+   "href": "https://instagram.com",
+   "icon": "instagram",
+   "sort_order": 1,
+   "is_active": true,
+   "open_in_new_tab": true,
+   "created_at": "2026-12-14T17:14:22.973Z",
+   "updated_at": "2026-12-14T17:14:22.973Z"
+  },
+  {
+   "id": "a1b51a2b-ef08-4313-9d97-61a3206cee87",
+   "location": "header",
+   "label": "خانه",
+   "href": "/",
+   "icon": null,
+   "sort_order": 1,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.974Z",
+   "updated_at": "2026-12-14T17:14:22.974Z"
+  },
+  {
+   "id": "0e3543f2-6866-4ca0-8373-0b24ef6a0b42",
+   "location": "header",
+   "label": "آزمون‌ها",
+   "href": "/tests",
+   "icon": null,
+   "sort_order": 2,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "6f5e0836-5775-4ff1-9a6b-9e75daed0490",
+   "location": "footer_primary",
+   "label": "آزمون‌ها",
+   "href": "/tests",
+   "icon": null,
+   "sort_order": 2,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "bc6fa24c-86a9-4d10-ae14-750e7879f690",
+   "location": "footer_content",
+   "label": "مجلات",
+   "href": "/magazines",
+   "icon": null,
+   "sort_order": 2,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "1c782105-6177-42c1-a655-86cd1f266873",
+   "location": "social",
+   "label": "تلگرام",
+   "href": "https://telegram.org",
+   "icon": "telegram",
+   "sort_order": 2,
+   "is_active": true,
+   "open_in_new_tab": true,
+   "created_at": "2026-12-14T17:14:22.973Z",
+   "updated_at": "2026-12-14T17:14:22.973Z"
+  },
+  {
+   "id": "ef08b8d5-fea8-4d49-b1d0-aa07e1427328",
+   "location": "header",
+   "label": "مقالات",
+   "href": "/articles",
+   "icon": null,
+   "sort_order": 3,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "e26b65c9-b2e5-46e6-a460-7f7e8a3bbc53",
+   "location": "footer_content",
+   "label": "کتاب‌ها و منابع",
+   "href": "/books",
+   "icon": null,
+   "sort_order": 3,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "35ffc2dd-3ac0-4e03-b342-54705b9e6606",
+   "location": "footer_primary",
+   "label": "نقشه‌ی رشد",
+   "href": "/services",
+   "icon": null,
+   "sort_order": 3,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "6307dd67-7394-4145-a26c-f4b5af1bb3c4",
+   "location": "social",
+   "label": "لینکدین",
+   "href": "https://linkedin.com",
+   "icon": "linkedin",
+   "sort_order": 3,
+   "is_active": true,
+   "open_in_new_tab": true,
+   "created_at": "2026-12-14T17:14:22.973Z",
+   "updated_at": "2026-12-14T17:14:22.973Z"
+  },
+  {
+   "id": "20bb0b61-60d7-4688-8d7c-c95a90225cba",
+   "location": "header",
+   "label": "متخصصان",
+   "href": "/psychologists",
+   "icon": null,
+   "sort_order": 4,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "0c3ade3f-7fce-4ad5-8a96-47306a01f3bd",
+   "location": "footer_content",
+   "label": "کتابخانه",
+   "href": "/library",
+   "icon": null,
+   "sort_order": 4,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "e43d9fe6-155e-4f78-9c86-a2a8b8b3ce9d",
+   "location": "footer_primary",
+   "label": "نظرات کاربران",
+   "href": "/testimonials",
+   "icon": null,
+   "sort_order": 4,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "8fc65be7-95f8-4f95-8fbd-d09ba7e4e65a",
+   "location": "footer_content",
+   "label": "متخصصان",
+   "href": "/psychologists",
+   "icon": null,
+   "sort_order": 5,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "f073dae1-f5fa-41b9-aa64-65d9a2e6cc9e",
+   "location": "header",
+   "label": "درباره ما",
+   "href": "/about",
+   "icon": null,
+   "sort_order": 5,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "a4070cc5-11c9-4fc3-ae1e-3f48441e0dda",
+   "location": "footer_primary",
+   "label": "دستیار هوشمند",
+   "href": "/ai",
+   "icon": null,
+   "sort_order": 5,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.972Z",
+   "updated_at": "2026-12-14T17:14:22.972Z"
+  },
+  {
+   "id": "b3cdbedb-4fe1-4584-91e8-c7c6d4bf4762",
+   "location": "footer_content",
+   "label": "دسترسی هوشمند",
+   "href": "/ai",
+   "icon": null,
+   "sort_order": 6,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.974Z",
+   "updated_at": "2026-12-14T17:14:22.974Z"
+  },
+  {
+   "id": "9261f98e-a630-48ec-97ca-9ff162267bc1",
+   "location": "header",
+   "label": "خدمات",
+   "href": "/services",
+   "icon": null,
+   "sort_order": 6,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.974Z",
+   "updated_at": "2026-12-14T17:14:22.974Z"
+  },
+  {
+   "id": "323eb55b-8462-48bb-b91c-48e1062faf16",
+   "location": "header",
+   "label": "درباره ما",
+   "href": "/about",
+   "icon": null,
+   "sort_order": 7,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.974Z",
+   "updated_at": "2026-12-14T17:14:22.974Z"
+  },
+  {
+   "id": "add8a02b-c6fd-4677-8ae8-95196c1255e3",
+   "location": "footer_content",
+   "label": "نظرات کاربران",
+   "href": "/testimonials",
+   "icon": null,
+   "sort_order": 7,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.974Z",
+   "updated_at": "2026-12-14T17:14:22.974Z"
+  },
+  {
+   "id": "bfeb56ee-3825-4212-8500-47ce7ccbc360",
+   "location": "footer_content",
+   "label": "خدمات",
+   "href": "/services",
+   "icon": null,
+   "sort_order": 8,
+   "is_active": true,
+   "open_in_new_tab": false,
+   "created_at": "2026-12-14T17:14:22.974Z",
+   "updated_at": "2026-12-14T17:14:22.974Z"
+  }
+ ],
+ "service_settings": [
+  {
+   "id": "224206b3-1cce-477c-9edd-11a120b138d9",
+   "name": "support-ai",
+   "provider": "openai-compatible",
+   "model": null,
+   "is_enabled": false,
+   "config": {
+    "purpose": "support_chat",
+    "endpoint": "https://api.openai.com/v1"
+   },
+   "secret_name": "SUPPORT_AI_API_KEY",
+   "last_check_at": null,
+   "last_check_status": null,
+   "last_error": null,
+   "monthly_cap_irr": null,
+   "created_at": "2026-12-14T17:14:22.975Z",
+   "updated_at": "2026-12-14T17:14:22.975Z"
+  }
+ ]
+}

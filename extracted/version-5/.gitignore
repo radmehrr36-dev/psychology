@@ -1,0 +1,20 @@
+
+*.local
+.DS_Store
+.env
+.env.*.local
+.env.local
+dist
+dist-ssr
+node_modules
+public/qa-*
+qa-*.tmp.mjs
+supabase/.temp
+supabase/functions/.env
+
+# بک‌اند مستقل
+server/node_modules/
+server/dist/
+server/var/
+server/.env
+server/drizzle/schema.bundle.cjs

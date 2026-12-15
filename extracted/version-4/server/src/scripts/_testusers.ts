@@ -1,0 +1,20 @@
+import { db, pool } from "../db/index.js";
+import * as S from "../db/schema/index.js";
+import { hashPassword } from "../core/crypto.js";
+import { eq } from "drizzle-orm";
+const pw = await hashPassword("Test-Pass-12345");
+const mk = async (email: string, fullName: string, role: string | null, kind: string) => {
+  const [ex] = await db.select().from(S.users).where(eq(S.users.emailNormalized, email)).limit(1);
+  if (ex) return ex.id;
+  const id = crypto.randomUUID();
+  await db.insert(S.users).values({ id, email, emailNormalized: email, fullName, firstName: fullName, passwordHash: pw, role: role as never, accountKind: kind as never, accountStatus: "active", contactVerifiedAt: new Date(), emailVerifiedAt: new Date() } as never);
+  return id;
+};
+await mk("admin@test.local", "مدیر تست", "super_admin", "user");
+const u = await mk("user@test.local", "کاربر تست", null, "user");
+const p = await mk("psy@test.local", "روانشناس تست", null, "psychologist");
+await mk("support@test.local", "پشتیبان تست", null, "support_specialist");
+const [ps] = await db.select().from(S.psychologists).where(eq(S.psychologists.userId, p)).limit(1);
+if (!ps) await db.insert(S.psychologists).values({ id: crypto.randomUUID(), userId: p, displayName: "دکتر تست", verificationStatus: "verified", isActive: true, acceptingClients: true } as never);
+console.log("ok", u, p);
+await pool.end();
